@@ -37,12 +37,12 @@ THE CALCULATION
    Tests of a hypothesized value xi0 use the bootstrap distribution of xi (vis.speed.bootstrap.xi_test). The default 'percentile' method rejects xi0 at level alpha when xi0 lies outside the (1-alpha) percentile interval of the bootstrap estimates; its two-sided p-value is min(1, 2*min(1+#{xi* <= xi0}, 1+#{xi* >= xi0})/(S+1)). 'basic' and 'bc' (bias-corrected) methods are also available. No bootstrap fit equals 0 or 1 exactly; the tests ask whether the value is plausible given the spread of the bootstrap estimates.
 
    Spatiotemporal inseparability, by three rules:
-     differentFrom0 - p(xi == 0) < alpha.
+     differentFrom0 - the (1-alpha) interval of xi excludes 0.
      minimumEffect  - the (1-2*alpha) interval of xi lies entirely outside [-deltaInseparable, deltaInseparable]: the coupling is at least deltaInseparable in size, with confidence (two one-sided tests).
      passband       - the preferred temporal frequency shifts by more than tfShiftOctaves octaves across the cell's spatial frequency passband (see below).
 
    Speed tuning, by three rules:
-     priebe      - the (1-alpha) interval of xi excludes 0 and includes 1 (p(xi==0) < alpha and p(xi==1) >= alpha), the criterion of Priebe et al. (2006). It needs no margin, but a poorly constrained fit with a wide interval can pass.
+     priebe      - the (1-alpha) interval of xi excludes 0 and includes 1, the criterion of Priebe et al. (2006). (Both classes are decided by the interval itself; the p-values p0 and p1, which use a (1+n)/(S+1) correction, can disagree with it by one resample at the boundary and are reported for reference.) It needs no margin, but a poorly constrained fit with a wide interval can pass.
      equivalence - inseparable (differentFrom0) and the (1-2*alpha) interval of xi lies inside [1-deltaSpeedTuned, 1+deltaSpeedTuned] (two one-sided tests): xi is shown to be within deltaSpeedTuned of 1.
      passband    - inseparable and the preferred speed changes by less than speedConstancyOctaves octaves across the cell's spatial frequency passband (see below).
 

@@ -58,13 +58,18 @@ function out = indexes(B, pointEstimate, options)
 %                    p0, p1 (p-values for xi == 0 and xi == 1),
 %                    probPositive, probNegative (fractions of bootstrap xi
 %                    > 0 and < 0), fracAtBound
-%     .inseparable   differentFrom0  - p0 < alpha
+%     .inseparable   differentFrom0  - the (1-alpha) interval of xi (ci)
+%                                      excludes 0
 %                    minimumEffect   - (1-2a) interval of xi entirely outside
 %                                      [-deltaInseparable, deltaInseparable]
 %                    passband        - (1-2a) interval of xi*B entirely outside
 %                                      [-tfShiftOctaves, tfShiftOctaves]
-%     .speedTuned    priebe          - p0 < alpha and p1 >= alpha (95% interval
-%                                      excludes 0, includes 1; Priebe et al. 2006)
+%     .speedTuned    priebe          - the (1-alpha) interval of xi excludes 0
+%                                      and includes 1 (Priebe et al. 2006)
+%   The classifications use the interval itself, so that they always agree
+%   with the interval reported. The p-values p0 and p1 use a (1+n)/(S+1)
+%   correction and can disagree with the interpolated percentile interval
+%   by one resample at the boundary; they are reported for reference.
 %                    equivalence     - differentFrom0 and (1-2a) interval of xi
 %                                      inside [1-deltaSpeedTuned, 1+deltaSpeedTuned]
 %                    passband        - differentFrom0 and (1-2a) interval of
@@ -140,7 +145,8 @@ function out = indexes(B, pointEstimate, options)
     % --- inseparability ------------------------------------------------------
     dI = options.deltaInseparable;
     TI = options.tfShiftOctaves;
-    out.inseparable.differentFrom0 = out.xi.p0 < a;
+    % classify from the interval, so the classes always match the reported CI
+    out.inseparable.differentFrom0 = out.xi.ci(1) > 0 || out.xi.ci(2) < 0;
     out.inseparable.minimumEffect = localOutside(out.xi.ci90, dI);
     out.inseparable.passband = localOutside(out.tfShiftOctaves.ci90, TI);
 
@@ -148,7 +154,7 @@ function out = indexes(B, pointEstimate, options)
     dS = options.deltaSpeedTuned;
     TS = options.speedConstancyOctaves;
     ins = out.inseparable.differentFrom0;
-    out.speedTuned.priebe = ins && out.xi.p1 >= a;
+    out.speedTuned.priebe = ins && out.xi.ci(1) <= 1 && out.xi.ci(2) >= 1;
     out.speedTuned.equivalence = ins & localInside(out.xi.ci90, 1 - dS, 1 + dS);
     out.speedTuned.passband = ins & localInside(out.speedChangeOctaves.ci90, -TS, TS);
     out.speedTuned.probNearOne = arrayfun(@(d) localFrac(abs(xiStar - 1) <= d, S), dS);
