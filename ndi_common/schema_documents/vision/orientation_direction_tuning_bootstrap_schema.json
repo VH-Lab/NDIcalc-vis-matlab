@@ -1,0 +1,54 @@
+{
+	"classname": "orientation_direction_tuning_bootstrap",
+	"superclasses":  [ "base", "ngrid" ],
+	"depends_on": [
+		{ "name": "element_id", "mustbenotempty": 1},
+		{ "name": "stimulus_tuningcurve_id", "mustbenotempty": 1}
+	],
+	"file": [
+		{"name": "oridir_tuning_bootstrap_fits.ngrid", "mustbenotempty": 1},
+		{"name": "oridir_tuning_bootstrap_responses.bin", "mustbenotempty": 0}
+	],
+	"orientation_direction_tuning_bootstrap": [
+		{
+			"name": "properties",
+			"type": "structure",
+			"default_value": "",
+			"parameters": "",
+			"queryable": 1,
+			"documentation": "Coordinates of the angles (compass: 0 is up, angles increase clockwise), and the response units and response type (e.g. mean, F1) of the input tuning curve."
+		},
+		{
+			"name": "significance",
+			"type": "structure",
+			"default_value": "",
+			"parameters": "",
+			"queryable": 1,
+			"documentation": "Visual-response ANOVA p-values of the input tuning curve (visual_response_anova_p, across_stimuli_anova_p), as in orientation_direction_tuning."
+		},
+		{
+			"name": "point_estimate",
+			"type": "structure",
+			"default_value": "",
+			"parameters": "",
+			"queryable": 1,
+			"documentation": "The double-Gaussian fit to the observed responses: double_gaussian_parameters [Rsp Rp Ot sigma Rn] (offset, response at the preferred direction above the offset, preferred direction, tuning width, response at the null direction above the offset), direction_angle_preference, orientation_angle_preference, hwhh, orientation_preferred_orthogonal_ratio, direction_preferred_null_ratio, sse and r_squared (NaN if not available)."
+		},
+		{
+			"name": "bootstrap",
+			"type": "structure",
+			"default_value": "",
+			"parameters": "",
+			"queryable": 1,
+			"documentation": "Description of the stored bootstrap fits (attached file oridir_tuning_bootstrap_fits.ngrid, numBootstrap x numel(columns) doubles): numBootstrap, numValid (successful fits), the column names, the resampling method, the median number of trials per condition, and the stimulus directions. If the resampled responses are stored (attached file oridir_tuning_bootstrap_responses.bin, column-major), responses_dim is their size, [number of directions, number of trials, numBootstrap], and responses_data_type their type; otherwise responses_dim is empty."
+		},
+		{
+			"name": "indexes",
+			"type": "structure",
+			"default_value": "",
+			"parameters": "",
+			"queryable": 1,
+			"documentation": "Indexes computed from the bootstrap fits, each a structure with the fields estimate, bootstrapMedian, se and ci where they apply: direction_preference and orientation_preference (circular statistics), direction_index, orientation_index, tuning_width, the signed direction index of each resample relative to the consensus direction (signed_direction_index), the fraction of resamples whose preferred direction agrees with the consensus direction (direction_agreement), and the parameters used (parameters)."
+		}
+	]
+}

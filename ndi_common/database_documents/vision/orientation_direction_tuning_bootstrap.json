@@ -1,0 +1,61 @@
+{
+	"document_class": {
+		"definition":	"$NDICALCDOCUMENTPATH\/vision\/orientation_direction_tuning_bootstrap.json",
+		"validation":	"$NDICALCSCHEMAPATH\/vision\/orientation_direction_tuning_bootstrap_schema.json",
+		"class_name":						"orientation_direction_tuning_bootstrap",
+		"property_list_name":					"orientation_direction_tuning_bootstrap",
+		"class_version":					1,
+		"superclasses": [
+			{ "definition":       "$NDIDOCUMENTPATH\/base.json"},
+			{ "definition":       "$NDIDOCUMENTPATH\/data\/ngrid.json"}
+		]
+	},
+	"depends_on": [
+		{
+			"name":		"element_id",
+			"value":	""
+		},
+		{	"name":     	"stimulus_tuningcurve_id",
+			"value":   	""
+		}
+	],
+	"files": {
+		"file_list": [
+			"oridir_tuning_bootstrap_fits.ngrid",
+			"oridir_tuning_bootstrap_responses.bin"
+		]
+	},
+	"orientation_direction_tuning_bootstrap":  {
+		"properties": {
+			"coordinates":						"compass",
+			"response_units":					"",
+			"response_type":					"mean"
+		},
+		"significance": {
+			"visual_response_anova_p":				1,
+			"across_stimuli_anova_p":				1
+		},
+		"point_estimate": {
+			"double_gaussian_parameters":				[0, 0, 0, 0, 0],
+			"direction_angle_preference":				0,
+			"orientation_angle_preference":				0,
+			"hwhh":							0,
+			"orientation_preferred_orthogonal_ratio":		0,
+			"direction_preferred_null_ratio":			0,
+			"sse":							0,
+			"r_squared":						0
+		},
+		"bootstrap": {
+			"numBootstrap":						100,
+			"numValid":						0,
+			"columns":						["Rsp", "Rp", "Ot", "sigma", "Rn"],
+			"resample_method":					"",
+			"trials_per_condition_median":				0,
+			"stimulus_directions":					[],
+			"responses_dim":					[],
+			"responses_data_type":					"double"
+		},
+		"indexes": {
+		}
+	}
+}
