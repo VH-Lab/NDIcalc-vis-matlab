@@ -3,11 +3,12 @@ function T = epochConditions(S)
 %
 % T = vis.oridir.cellmap.epochConditions(S)
 %
-% Reads the stimulus approaches of the epochs of the ndi.session S
-% (ndi.fun.docTable.epoch) and returns a table with one row per epoch, with
-% the variables:
+% Reads the stimulus approach documents ('openminds_stimulus') of the
+% ndi.session S and returns a table with one row per epoch that has any,
+% with the variables:
 %   epochid      : the id of the epoch (recording)
-%   approach     : the names of its approaches and purposes
+%   approach     : the names of its approaches and purposes, separated by
+%                  commas
 %   isBefore     : true if it was made before artificial visual stimulation
 %                  (training)
 %   isAfter      : true if it was made after artificial visual stimulation
@@ -19,16 +20,21 @@ function T = epochConditions(S)
         S (1,1)
     end
 
-    epochid = strings(0,1); approach = strings(0,1);
-    try
-        E = ndi.fun.docTable.epoch(S);
-        if ismember('ApproachName', E.Properties.VariableNames)
-            epochid = string(E.EpochDocumentIdentifier);
-            approach = string(E.ApproachName);
-            epochid = epochid(:); approach = approach(:);
-            approach(ismissing(approach)) = "";
+    docs = S.database_search(ndi.query('', 'isa', 'openminds_stimulus'));
+    docEpoch = strings(0,1); docName = strings(0,1);
+    for i = 1:numel(docs)
+        p = docs{i}.document_properties;
+        if ~isfield(p, 'epochid') || ~isfield(p, 'openminds') || ~isfield(p.openminds, 'fields') ...
+                || ~isfield(p.openminds.fields, 'name')
+            continue
         end
-    catch
+        docEpoch(end+1,1) = string(p.epochid.epochid); %#ok<AGROW>
+        docName(end+1,1) = string(p.openminds.fields.name); %#ok<AGROW>
+    end
+    epochid = unique(docEpoch);
+    approach = strings(numel(epochid), 1);
+    for i = 1:numel(epochid)
+        approach(i) = strjoin(unique(docName(docEpoch == epochid(i)), 'stable'), ",");
     end
     low = lower(approach);
     isBefore = contains(low, "before artificial visual stimulation");
