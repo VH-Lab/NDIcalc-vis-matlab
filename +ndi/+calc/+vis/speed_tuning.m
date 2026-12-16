@@ -388,8 +388,15 @@ classdef speed_tuning < ndi.calc.tuning_fit
             %tfs = logspace(log10(0.01),log10(120),numsteps);
             tfs = [0.5 1 2 4 8 16 32]; %taken from demo
             [SFs, TFs] = meshgrid(sfs, tfs);
+            % The rows of P were written when vlt.neuro.vision.speed.tuningfunc
+            % used natural logarithms. It uses log10 since December 2026
+            % (vhlab-toolbox-matlab#161), as vis.speed.tuningfunc always has.
+            % Dividing sigma_sf and sigma_tf (P(4), P(5)) by log(10) gives the
+            % same curve as before, so the mock responses, and the expected
+            % results stored in mock/speed_tuning, do not change.
             function_params = P;
-            r_ = vlt.neuro.vision.speed.tuningfunc(SFs, TFs, function_params);
+            function_params([4 5]) = function_params([4 5]) / log(10);
+            r_ = vis.speed.tuningfunc(SFs, TFs, function_params);
 
             %r = vlt.math.dog(speed_values,function_params);
             %param_struct = struct([]); %this didn't work - need at
