@@ -66,11 +66,11 @@ indexes:					Computed from the bootstrap fits by vis.speed.bootstrap.indexes. Cl
 		probNegative:			Fraction of bootstrap xi < 0
 		fracAtBound:			Fraction of bootstrap xi at min_xi or max_xi
 	inseparable:
-		differentFrom0:			1 if p0 < alpha
+		differentFrom0:			1 if the interval ci of xi excludes 0
 		minimumEffect:			1 if the ci90 of xi lies entirely outside [-deltaInseparable, deltaInseparable]
 		passband:			1 if the ci90 of the preferred-TF shift across the passband lies entirely outside [-tfShiftOctaves, tfShiftOctaves]
 	speedTuned:
-		priebe:				1 if p0 < alpha and p1 >= alpha (the interval excludes 0 and includes 1; Priebe et al. 2006)
+		priebe:				1 if the interval ci of xi excludes 0 and includes 1 (Priebe et al. 2006)
 		equivalence:			1 if differentFrom0 and the ci90 of xi lies inside [1-deltaSpeedTuned, 1+deltaSpeedTuned]
 		passband:			1 if differentFrom0 and the ci90 of the preferred-speed change across the passband lies inside [-speedConstancyOctaves, speedConstancyOctaves]
 		probNearOne:			Fraction of bootstrap xi with |xi-1| <= deltaSpeedTuned
