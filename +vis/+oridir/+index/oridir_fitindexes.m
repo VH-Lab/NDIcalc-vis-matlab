@@ -41,6 +41,8 @@ fdtpref = [];
 circularvariance = [];
 tuningwidth = [];
 
+% angles in [0, 360) and in order, each with its own responses
+[respstruct, hasdirection] = vis.oridir.index.normalize_respstruct(respstruct);
 resp = respstruct.curve;
 
 angles = resp(1,:);
@@ -48,10 +50,12 @@ angles = resp(1,:);
 [maxresp,if0]=max(resp(2,:));
 otpref = [resp(1,if0)];
 
-if max(angles)<=180,
-	tuneangles = [angles angles+180];
+if ~hasdirection, % orientation only: the angles fit in a half circle; double them
+	[tuneangles, order] = sort(mod([angles angles+180], 360));
 	tuneresps = [resp(2,:) resp(2,:)];
+	tuneresps = tuneresps(order);
 	tuneerr = [resp(4,:) resp(4,:)];
+	tuneerr = tuneerr(order);
 else,
 	tuneangles = angles;
 	tuneresps = resp(2,:);
