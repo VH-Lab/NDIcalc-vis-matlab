@@ -1,0 +1,53 @@
+By default, this ndi.calc.vis.vis_opto_normalization object looks for stimulus_tuningcurve
+documents whose independent_variable_label contains 'opto_orth_drive'. The tuning curve must
+have the four independent variables 'vis_pref_contrast', 'vis_orth_contrast',
+'opto_pref_drive' and 'opto_orth_drive' (in any order), and response_mean and
+response_stderr for each point.
+
+If one wished to restrict this further, one might add an additional condition to the
+default query (for example, the tuning curves of one element, or of the responses computed
+with one set of stimulus_response_scalar parameters).
+
+The parameters structure returned by default_search_for_input_parameters() also contains an
+'input_parameters' field that controls the fit. Any field left out takes its default value
+(ndi.calc.vis.vis_opto_normalization.default_input_parameters()), and every value used is
+recorded in the output document.
+
+input_parameters:
+	method: (char, default 'twoStage') 'twoStage' or 'oneStage' (see the general
+	   documentation).
+	max_opto_drive: (double, default 100) The optogenetic drive that is normalized to 1. In
+	   Wang et al. (2026) it is 100, the largest drive used in any cell; it is the same for
+	   every cell, not each cell's own maximum.
+	num_starts: (integer, default 50) Starting points of each fit (of each stage).
+	bootstrap: (integer, default 0) Parametric bootstrap iterations for 95% intervals of the
+	   parameters; 0 skips the bootstrap. Each iteration repeats the whole fit.
+	boot_starts: (integer, default 3) Starting points of each bootstrap fit, the first being
+	   the full fit.
+	seed: (double, default 0) Seed of the private random stream of the starting points.
+	nested_tests: (0/1, default 1) Fit the nested models and do the F tests.
+
+Example:
+% Fit every input with the default (two-stage) procedure
+
+c = ndi.calc.vis.vis_opto_normalization(S);
+docs = c.run('NoAction', c.default_search_for_input_parameters());
+
+
+Example:
+% Only fit the tuning curves of the element myelement, with the one-stage procedure
+
+c = ndi.calc.vis.vis_opto_normalization(S);
+parameters = c.default_search_for_input_parameters();
+parameters.input_parameters.method = 'oneStage';
+parameters.query.query = parameters.query.query & ndi.query('','depends_on','element_id',myelement.id());
+docs = c.run('Replace', parameters);
+
+
+Example:
+% Add bootstrap confidence intervals
+
+c = ndi.calc.vis.vis_opto_normalization(S);
+parameters = c.default_search_for_input_parameters();
+parameters.input_parameters.bootstrap = 1000;
+docs = c.run('Replace', parameters);

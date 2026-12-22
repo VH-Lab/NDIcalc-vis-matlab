@@ -1,0 +1,56 @@
+VIS_OPTO_NORMALIZATION_CALC document
+------------------------------------
+
+The output is a vis_opto_normalization_calc document, which is also a vis_opto_normalization
+document. It depends on the input stimulus_tuningcurve (stimulus_tuningcurve_id) and on its
+element (element_id). Its vis_opto_normalization_calc.input_parameters field holds every
+input parameter that was used.
+
+vis_opto_normalization fields:
+
+properties:
+	response_units: The units of the responses (from the input tuning curve).
+	response_type: The response type of the stimulus_response_scalar document behind the
+	   tuning curve (e.g. 'mean'), or '' if it was not found.
+	method: 'twoStage' or 'oneStage'.
+	max_opto_drive: The optogenetic drive that was normalized to 1.
+
+data: The data points that were fit, one per stimulus and condition (N in all; a stimulus
+   in two conditions appears twice). Each is a column vector:
+	vis_pref_contrast, vis_orth_contrast: Visual contrasts at the preferred and orthogonal
+	   orientations.
+	opto_pref_drive, opto_orth_drive: Optogenetic drives to the preferred and orthogonal
+	   columns, in the stimulus' own units (not normalized).
+	mean, stderr: Mean and standard error of the response.
+	condition: 1 (vision-vision), 2 (vision-opto) or 3 (opto-opto).
+	stimulus_index: The point of the input tuning curve.
+   ndi.calc.vis.vis_opto_normalization.data_table(props) returns these as a table in the
+   form of Wang et al. (2026)'s response tables.
+
+fit: The fit of the full model.
+	parameter_names: {'c50','n','p_OpPref','p_OpOrth','p_VisOrth','q_OpPref','q_OpOrth',
+	   'q_VisOrth','R_0','R_max'}
+	parameters: The 10 fitted values, in that order.
+	params: The same, as a structure with one field per parameter.
+	ci95_lower, ci95_upper: Bootstrap 95% intervals (NaN without a bootstrap).
+	bootstrap_parameters: The bootstrap fits (bootstrap x 10; empty without a bootstrap).
+	r2_overall, r2_condition1, r2_condition2, r2_condition3: Variance explained over all
+	   data points and in each condition.
+	resnorm: Sum of squared errors over all data points; resnorm_stage1 is the part over
+	   condition 1 and resnorm_stage2 the part over conditions 2 and 3.
+	exitflag: fmincon's exit flag (of Stage 2 for the two-stage procedure).
+	n_free_parameters: Number of fitted parameters (10).
+	N: Number of data points.
+
+nested_tests: (empty structures if nested_tests was 0)
+	no_opto: The fit with p_OpPref, p_OpOrth, q_OpPref and q_OpOrth at 0 (fields as in fit,
+	   without the bootstrap fields).
+	no_orth: The fit with p_OpOrth and q_OpOrth at 0.
+	opto_test, orth_test: F tests of no_opto and no_orth against the full fit: df1, df2, F
+	   and p_value. A small p_value means that the optogenetic weights (or the orthogonal
+	   optogenetic weights) are needed to explain the responses.
+
+The plot method shows the three conditions in three panels with the fitted model:
+response against preferred contrast with one line per orthogonal contrast (vision-vision)
+or orthogonal drive (vision-opto), and response against preferred drive with one line per
+orthogonal drive (opto-opto).
