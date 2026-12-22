@@ -1,0 +1,54 @@
+VIS_OPTO_NORMALIZATION - fit a normalization model to visual and optogenetic responses
+
+This calculator fits the divisive normalization model of Wang et al. (2026) to a cell's
+responses to gratings at its preferred and orthogonal orientations, to optogenetic
+stimulation of the preferred and orthogonal orientation columns, and to their combinations:
+
+   R = R_0 + R_max * (cp^n + p_OpPref*lp + p_OpOrth*lo + p_VisOrth*co^n) /
+                     (c50^n + cp^n + q_OpPref*lp + q_OpOrth*lo + q_VisOrth*co^n)
+
+where cp and co are the visual contrasts (0-1) at the cell's preferred and orthogonal
+orientations, and lp and lo are the optogenetic drives to the preferred and orthogonal
+orientation columns, divided by max_opto_drive so that they run from 0 to 1. Each input
+can drive the cell (the p weights, in the numerator) and normalize it (the q weights, in
+the denominator). R_0 is the spontaneous rate and R_max the largest driven rate above it.
+Responses are fit in their own units (e.g. spikes/s), without blank subtraction or scaling.
+
+The stimuli are sorted into three conditions (vis.normalization.conditions):
+   1  vision-vision: no light (lp = lo = 0); any preferred and orthogonal contrast,
+      including the blank.
+   2  vision-opto: preferred grating and orthogonal light (co = lp = 0), not the blank.
+   3  opto-opto: light only (cp = co = 0), not the blank.
+A stimulus can be in two conditions (a preferred grating alone is in 1 and 2; orthogonal
+light alone is in 2 and 3) and is then fit twice, once in each, as in the paper. Stimuli
+in no condition (e.g. an orthogonal grating with preferred light) are not used.
+
+The fit (vis.normalization.fit) is least squares with fmincon from many starting points.
+The parameter bounds are c50 in [1e-4, 1], n in [0.5, 4], p and q weights in [0, 10],
+and R_0 and R_max in [0, 200]. Two procedures are available (input parameter 'method'):
+
+   twoStage (default): Stage 1 fits c50, n, p_VisOrth, q_VisOrth, R_0 and R_max to
+      condition 1 alone. Stage 2 holds those fixed and fits the four optogenetic weights
+      (p_OpPref, p_OpOrth, q_OpPref, q_OpOrth) to conditions 2 and 3. The visual
+      response shape is thus set by the visual data alone.
+   oneStage: all ten parameters are fit to all three conditions together.
+
+The model is the same either way. Two nested models are then fit and compared to the full
+fit with F tests: without the optogenetic weights (all four at 0), and without the
+orthogonal optogenetic weights (p_OpOrth and q_OpOrth at 0). In the two-stage procedure
+the nested models share the full fit's Stage 1, so that they are strictly nested.
+
+The starting points are drawn from a private random stream seeded with 'seed' (the global
+random stream is not used), in the same order as wangetal2026.fit.fitNormalizationTwoStage,
+fitNormalization, allNormTwoStage and fullTableTwoStage of vhlab-ssncontext-matlab after
+rng(seed), so that with the same seed this calculator reproduces those fits.
+
+Optionally, a parametric bootstrap gives 95% intervals for the parameters: each iteration
+draws every response from a normal distribution with its mean and standard error and
+repeats the whole fit.
+
+The input is a stimulus_tuningcurve document whose independent variables are
+'vis_pref_contrast', 'vis_orth_contrast', 'opto_pref_drive' and 'opto_orth_drive', with
+the mean and standard error of the response to each stimulus. For Wang et al. (2026) these
+are made by ndi.setup.conv.vhlab.wang2026ResponseDocuments in NDI-matlab.
+
