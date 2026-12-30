@@ -4,6 +4,7 @@
         - hartley_calc : 'documents/calc/hartley_calc.md'
         - oridirtuning_calc : 'documents/calc/oridirtuning_calc.md'
         - spatial_frequency_tuning_calc : 'documents/calc/spatial_frequency_tuning_calc.md'
+        - speedtuning_bootstrap_calc : 'documents/calc/speedtuning_bootstrap_calc.md'
         - speedtuning_calc : 'documents/calc/speedtuning_calc.md'
         - temporal_frequency_tuning_calc : 'documents/calc/temporal_frequency_tuning_calc.md'
       - neuro:
@@ -11,6 +12,8 @@
         - reverse_correlation : 'documents/neuro/reverse_correlation.md'
       - vision:
         - contrast_tuning : 'documents/vision/contrast_tuning.md'
+        - orientation_direction_tuning_bootstrap : 'documents/vision/orientation_direction_tuning_bootstrap.md'
         - spatial_frequency_tuning : 'documents/vision/spatial_frequency_tuning.md'
         - speed_tuning : 'documents/vision/speed_tuning.md'
+        - speed_tuning_bootstrap : 'documents/vision/speed_tuning_bootstrap.md'
         - temporal_frequency_tuning : 'documents/vision/temporal_frequency_tuning.md'
