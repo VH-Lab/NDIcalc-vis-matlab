@@ -347,7 +347,7 @@
       "circular_variance": 0.71,
       "direction_circular_variance": 0.76,
       "Hotelling2Test": 6.5244365465844112E-11,
-      "orientation_preference": 20.032441117496582,
+      "orientation_preference": 10.01622055874829,
       "direction_preference": 10.014169796604117,
       "direction_hotelling2test": 7.6567996387666426E-10,
       "dot_direction_significance": 6.5452251006059647E-13
