@@ -36,6 +36,22 @@ classdef test_indexes < matlab.unittest.TestCase
             testCase.verifyEqual(out.passbandOctaves.estimate, 2, 'AbsTol', 1e-10);
         end
 
+        function testClassesFollowTheInterval(testCase)
+            % 200 resamples, exactly 5 at or below 1: the corrected p-value
+            % for xi == 1 is 2*(1+5)/201 = 0.0597 (not < 0.05), but the
+            % interpolated 95% interval starts above 1. The classes follow
+            % the interval: inseparable, not speed-tuned.
+            s = testCase.SIG2;
+            xi = [0.90; 0.92; 0.94; 0.96; 0.98; linspace(1.2, 1.4, 195).'];
+            o = ones(numel(xi), 1);
+            B = [10*o, 0*o, xi, s*o, 0.4*o, 0.2*o, 4*o, 1*o, 0.9*o];
+            out = vis.speed.bootstrap.indexes(B, testCase.makePE(1.3, s));
+            testCase.verifyGreaterThan(out.xi.ci(1), 1);
+            testCase.verifyGreaterThanOrEqual(out.xi.p1, 0.05);
+            testCase.verifyTrue(out.inseparable.differentFrom0);
+            testCase.verifyFalse(out.speedTuned.priebe);
+        end
+
         function testWellConstrainedSpeedTuned(testCase)
             s = testCase.SIG2;
             out = vis.speed.bootstrap.indexes(testCase.makeB(1, 0.1, s), testCase.makePE(1, s));
