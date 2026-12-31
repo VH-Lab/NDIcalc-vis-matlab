@@ -1,0 +1,43 @@
+{
+	"classname": "vis_opto_normalization",
+	"superclasses":  [ "base" ],
+	"depends_on": [
+		{ "name": "element_id", "mustbenotempty": 1},
+		{ "name": "stimulus_tuningcurve_id", "mustbenotempty": 1}
+	],
+	"file": [ ],
+	"vis_opto_normalization": [
+		{
+			"name": "properties",
+			"type": "structure",
+			"default_value": "",
+			"parameters": "",
+			"queryable": 1,
+			"documentation": "Response units and response type of the input tuning curve, the fitting method ('twoStage' or 'oneStage') and the optogenetic drive that is normalized to 1 (max_opto_drive)."
+		},
+		{
+			"name": "data",
+			"type": "structure",
+			"default_value": "",
+			"parameters": "",
+			"queryable": 1,
+			"documentation": "The data points that were fit, one per stimulus and condition (a stimulus can be in two conditions): visual contrasts at the preferred and orthogonal orientations, optogenetic drives to the preferred and orthogonal columns (in the stimulus' own units, not normalized), mean and standard error of the response, condition (1 vision-vision, 2 vision-opto, 3 opto-opto), and the stimulus' position in the input tuning curve (stimulus_index)."
+		},
+		{
+			"name": "fit",
+			"type": "structure",
+			"default_value": "",
+			"parameters": "",
+			"queryable": 1,
+			"documentation": "The fit of the full model: parameter_names, parameters (the 10 values), params (the same by name), bootstrap 95% intervals (ci95_lower, ci95_upper; NaN without a bootstrap) and bootstrap fits, r-squared overall and per condition, sums of squared errors (resnorm = resnorm_stage1 over condition 1 + resnorm_stage2 over conditions 2 and 3), fmincon exit flag, number of free parameters and of data points (N)."
+		},
+		{
+			"name": "nested_tests",
+			"type": "structure",
+			"default_value": "",
+			"parameters": "",
+			"queryable": 1,
+			"documentation": "Nested-model F tests: fits with the four optogenetic weights at 0 (no_opto) and with the two orthogonal optogenetic weights at 0 (no_orth), and the F tests of each against the full fit (opto_test, orth_test: df1, df2, F, p_value). Empty if the tests were not run."
+		}
+	]
+}

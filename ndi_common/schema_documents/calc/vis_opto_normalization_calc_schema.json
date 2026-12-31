@@ -1,0 +1,24 @@
+{
+	"classname": "vis_opto_normalization_calc",
+	"superclasses":  [ "base", "app", "calculator", "vis_opto_normalization"],
+	"depends_on": [ ],
+	"file": [ ],
+	"vis_opto_normalization_calc": [
+		{
+			"name": "input_parameters",
+			"type": "structure",
+			"default_value": [],
+			"parameters": "",
+			"queryable": 1,
+			"documentation": "The input parameters (method, max_opto_drive, num_starts, bootstrap, boot_starts, seed, nested_tests); see the calculator's 'searching for inputs' documentation."
+		},
+		{
+			"name": "depends_on",
+			"type": "structure",
+			"default_value": [],
+			"parameters": "",
+			"queryable": 1,
+			"documentation": "The depends on inputs"
+		}
+	]
+}

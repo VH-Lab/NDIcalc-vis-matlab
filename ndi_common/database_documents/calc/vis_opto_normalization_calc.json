@@ -1,0 +1,30 @@
+{
+	"document_class": {
+		"definition":                       "$NDICALCDOCUMENTPATH\/calc\/vis_opto_normalization_calc.json",
+		"validation":                       "$NDICALCSCHEMAPATH\/calc\/vis_opto_normalization_calc_schema.json",
+		"class_name":                       "vis_opto_normalization_calc",
+		"property_list_name":                   "vis_opto_normalization_calc",
+		"class_version":                    1,
+		"superclasses": [
+			{ "definition":                 "$NDIDOCUMENTPATH\/calculator.json" },
+			{ "definition":                 "$NDICALCDOCUMENTPATH\/vision\/vis_opto_normalization.json"}
+		]
+	},
+	"vis_opto_normalization_calc": {
+		"input_parameters": {
+			"method":                   "twoStage",
+			"max_opto_drive":           100,
+			"num_starts":               50,
+			"bootstrap":                0,
+			"boot_starts":              3,
+			"seed":                     0,
+			"nested_tests":             1
+		},
+		"depends_on": [
+			{
+				"name":				"stimulus_tuningcurve_id",
+				"value":			[]
+			}
+		]
+	}
+}

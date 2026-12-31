@@ -1,0 +1,63 @@
+{
+	"document_class": {
+		"definition":	"$NDICALCDOCUMENTPATH\/vision\/vis_opto_normalization.json",
+		"validation":	"$NDICALCSCHEMAPATH\/vision\/vis_opto_normalization_schema.json",
+		"class_name":						"vis_opto_normalization",
+		"property_list_name":                                   "vis_opto_normalization",
+		"class_version":					1,
+		"superclasses": [
+			{ "definition":       "$NDIDOCUMENTPATH\/base.json"}
+		]
+	},
+	"depends_on": [
+		{
+			"name":		"element_id",
+			"value":	""
+		},
+		{	"name":     	"stimulus_tuningcurve_id",
+			"value":   	""
+		}
+	],
+	"vis_opto_normalization":  {
+		"properties": {
+			"response_units":					"",
+			"response_type":					"",
+			"method":						"twoStage",
+			"max_opto_drive":					100
+		},
+		"data": {
+			"vis_pref_contrast":					[],
+			"vis_orth_contrast":					[],
+			"opto_pref_drive":					[],
+			"opto_orth_drive":					[],
+			"mean":							[],
+			"stderr":						[],
+			"condition":						[],
+			"stimulus_index":					[]
+		},
+		"fit": {
+			"parameter_names":					[],
+			"parameters":						[],
+			"params":						{},
+			"ci95_lower":						[],
+			"ci95_upper":						[],
+			"bootstrap_parameters":					[],
+			"r2_overall":						0,
+			"r2_condition1":					0,
+			"r2_condition2":					0,
+			"r2_condition3":					0,
+			"resnorm":						0,
+			"resnorm_stage1":					0,
+			"resnorm_stage2":					0,
+			"exitflag":						0,
+			"n_free_parameters":					10,
+			"N":							0
+		},
+		"nested_tests": {
+			"no_opto":						{},
+			"no_orth":						{},
+			"opto_test":						{},
+			"orth_test":						{}
+		}
+	}
+}
