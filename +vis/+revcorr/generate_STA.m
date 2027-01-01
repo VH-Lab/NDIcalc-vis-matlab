@@ -19,9 +19,8 @@ function sta = generate_STA(s,kx_v, ky_v, frameTimes, spiketimes, rf_range, T_co
 %  TMAX - number of time bins for the reconstruction
 %  M - spatial dimension of the stimulus (MxM)
 %  PROGRESSFCN - an optional handle called as PROGRESSFCN(FRACTION), with
-%   FRACTION the proportion of spikes accumulated so far. This loop runs for
-%   minutes on a real recording, so a caller with somewhere to show progress
-%   can pass one. See ndi.fun.progressReporter. Defaults to doing nothing.
+%   FRACTION the proportion of spikes examined so far. See
+%   ndi.fun.progressReporter. Defaults to doing nothing.
 %
 % Outputs:
 %  STA - the calculated Spike-Triggered Average (MxMxTMAX)
@@ -49,14 +48,20 @@ if nargin<10,
     progressFcn = [];
 end;
 
-%% reconstruction
-reconstruction_block = zeros(M, M, tmax);
+%% find the image shown at each lag of each spike
+ % Most images are shown at a given lag of many spikes, so they are counted
+ % here and each is drawn only once, below.
+[kx,~,kx_index] = unique(kx_v(:));
+[ky,~,ky_index] = unique(ky_v(:));
+
+numberOfSpikes = size(t_start, 1);
+shown_s = zeros(numberOfSpikes, tmax);
+shown_kx = zeros(numberOfSpikes, tmax);
+shown_ky = zeros(numberOfSpikes, tmax);
 
  % The worker limit comes from the user's NDI parallel preferences; 0 runs
  % this loop serially in the client. See ndi.fun.parallelWorkers.
 numberOfWorkers = ndi.fun.parallelWorkers();
-
-numberOfSpikes = size(t_start, 1);
 
  % Count completed iterations rather than reading the loop index: parfor takes
  % the range in an arbitrary order. See ndi.fun.parforProgress.
@@ -65,14 +70,40 @@ numberOfSpikes = size(t_start, 1);
 parfor (i = 1:numberOfSpikes, numberOfWorkers)
     t_s = t_start(i);
     t_e = t_end(i);
-    [hartley_stimulus_parameters, hartley_stimulus_times] = vis.revcorr.get_frames(s,kx_v, ky_v, frameTimes, t_s, t_e);
-    [b,~] = vis.revcorr.hartley_stimulus_resampled_time(M, hartley_stimulus_parameters, hartley_stimulus_times, t_s, t_e, tmax);
-    reconstruction_block = reconstruction_block + b;
+    [p, hartley_stimulus_times] = vis.revcorr.get_frames(s, kx_index, ky_index, frameTimes, t_s, t_e);
+     % sampled as in vis.revcorr.hartley_stimulus_resampled_time
+    shown = vlt.math.stepfunc(reshape(hartley_stimulus_times,1,[]), [p.s p.kx_v p.ky_v]', ...
+        linspace(t_s, t_e-eps, tmax));
+    shown_s(i,:) = shown(1,:);
+    shown_kx(i,:) = shown(2,:);
+    shown_ky(i,:) = shown(3,:);
      % Gated here, not inside tick: parfor rejects tick(i) as a sliced function
      % handle. See ndi.fun.parforProgress.
     if mod(i,tickEvery)==0 || i==numberOfSpikes
         tick();
     end
 end
+
+%% add up s for each ky, kx and lag
+unknown = isnan(shown_s);
+I = find(~unknown & shown_s~=0); % s is 0 for a grey screen
+[~,lag] = ndgrid(1:numberOfSpikes, 1:tmax);
+weights = accumarray([reshape(shown_ky(I),[],1) reshape(shown_kx(I),[],1) reshape(lag(I),[],1)], ...
+    reshape(shown_s(I),[],1), [numel(ky) numel(kx) tmax]);
+
+%% reconstruction
+ % A Hartley image is cas(a+b), which is the real plus the imaginary part of
+ % exp(1i*a)*exp(1i*b), with a = 2*pi*ky*row/M and b = 2*pi*kx*column/M. The
+ % weighted sum of the images is therefore a product of matrices. Note the
+ % transpose without conjugation (.').
+E_ky = exp(2i*pi*ky*(0:M-1)/M);
+E_kx = exp(2i*pi*kx*(0:M-1)/M);
+reconstruction_block = zeros(M, M, tmax);
+for k = 1:tmax
+    Z = E_ky.' * weights(:,:,k) * E_kx;
+    reconstruction_block(:,:,k) = real(Z) + imag(Z);
+end
+reconstruction_block(:,:,any(unknown,1)) = NaN;
+
 sta = reconstruction_block / size(spiketimes, 1);
 end

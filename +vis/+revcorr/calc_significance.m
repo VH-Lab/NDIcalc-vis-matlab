@@ -14,25 +14,16 @@ function [p_val, cdf, rescale] = calc_significance(sta,spike_num)
 %  RESCALE - an array with the same size as STA array. It takes the value
 %  of P_VAL array and rescale it for plotting purposes. 
 
-p_val = zeros(size(sta, 1), size(sta, 2), size(sta, 3));
-cdf = zeros(size(sta, 1), size(sta, 2), size(sta, 3));
-rescale = zeros(size(sta, 1), size(sta, 2), size(sta, 3));
+cdf = vis.revcorr.get_cdf_val(sta, spike_num);
 
-for i = 1:size(sta,1)
-	for j = 1:size(sta, 2)
-		for k = 1:size(sta, 3)
-			cdf(i,j,k) = vis.revcorr.get_cdf_val(sta(i,j,k), spike_num);
-			if cdf(i,j,k) >= 0.5
-				p_val(i,j,k) = -1 * log10(2 * (1 - cdf(i,j,k)));
-			else
-				p_val(i,j,k) = log10(2 * cdf(i,j,k));
-			end
-			if p_val(i,j,k) >= -log10(2*0.05),
-				rescale(i, j, k) = vlt.math.rescale(p_val(i,j,k), [-log10(2*0.05) -log10(2*1e-8)], [193 256]);
-			elseif p_val(i,j,k) <= log10(2*0.05)
-				rescale(i, j, k) = vlt.math.rescale(p_val(i,j,k), [log10(2*1e-8) log10(2*0.05)], [0 64]);
-			end
-		end
-	end
+p_val = log10(2 * cdf);
+above = cdf >= 0.5;
+p_val(above) = -1 * log10(2 * (1 - cdf(above)));
+
+rescale = zeros(size(sta));
+high = p_val >= -log10(2*0.05);
+low = p_val <= log10(2*0.05);
+rescale(high) = vlt.math.rescale(p_val(high), [-log10(2*0.05) -log10(2*1e-8)], [193 256]);
+rescale(low) = vlt.math.rescale(p_val(low), [log10(2*1e-8) log10(2*0.05)], [0 64]);
+
 end
-
