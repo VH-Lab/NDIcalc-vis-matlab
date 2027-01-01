@@ -274,7 +274,7 @@ classdef temporal_frequency_tuning < ndi.calc.tuning_fit
                 'control_mean_stddev', resp.blankresp(2),...
                 'control_mean_stderr', resp.blankresp(3));
 
-            [anova_across_stims, anova_across_stims_blank] = neural_response_significance(resp);
+            [anova_across_stims, anova_across_stims_blank] = vis.tuningcurve_significance(tuning_doc);
 
             significance = struct('visual_response_anova_p',anova_across_stims_blank,...
                 'across_stimuli_anova_p', anova_across_stims);

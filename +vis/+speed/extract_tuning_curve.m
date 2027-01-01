@@ -45,7 +45,7 @@ function out = extract_tuning_curve(session, tuning_doc)
 
     resp = ndi.app.stimulus.tuning_response.tuningcurvedoc2vhlabrespstruct(tuning_doc);
 
-    [anova_across_stims, anova_across_stims_blank] = neural_response_significance(resp);
+    [anova_across_stims, anova_across_stims_blank] = vis.tuningcurve_significance(tuning_doc);
 
     spatial_frequency  = vlt.data.colvec(tuning_doc.document_properties.stimulus_tuningcurve.independent_variable_value(:, 1));
     temporal_frequency = vlt.data.colvec(tuning_doc.document_properties.stimulus_tuningcurve.independent_variable_value(:, 2));
