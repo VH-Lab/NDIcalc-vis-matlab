@@ -224,10 +224,7 @@ classdef oridir_tuning < ndi.calc.tuning_fit
              vi = vis.oridir.index.oridir_vectorindexes(response);
              fi = vis.oridir.index.oridir_fitindexes(response);
              
-            resp.ind = ind_real;
-            resp.blankind = control_ind_real{1};
-            resp = ndi.app.stimulus.tuning_response.tuningcurvedoc2vhlabrespstruct(tuning_doc);
-            [anova_across_stims, anova_across_stims_blank] = neural_response_significance(resp);
+            [anova_across_stims, anova_across_stims_blank] = vis.tuningcurve_significance(tuning_doc);
 
             tuning_curve = struct(...
                 'direction', vlt.data.colvec(tuning_doc.document_properties.stimulus_tuningcurve.independent_variable_value), ...
