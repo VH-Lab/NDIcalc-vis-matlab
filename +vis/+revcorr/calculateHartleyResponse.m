@@ -75,6 +75,23 @@ response = zeros(numTimeSteps, 1);
 % RF needs to be applied backwards in time for convolution/dot product
 rf_backwards = rf(:, :, end:-1:1);
 
+if size(rf_backwards,3) ~= rfNumTimeSteps
+    error('rfNumTimeSteps is %d, but RF has %d time steps.', rfNumTimeSteps, size(rf,3));
+end
+
+% The mean of each image times the receptive field, for each ky, kx and time
+% step. An image is the real plus the imaginary part of a product of complex
+% exponentials; see vis.revcorr.generate_STA.
+[kx,~,kx_index] = unique(kx_v(:));
+[ky,~,ky_index] = unique(ky_v(:));
+E_ky = exp(2i*pi*ky*(0:M-1)/M);
+E_kx = exp(2i*pi*kx*(0:M-1)/M);
+drive = zeros(numel(ky), numel(kx), rfNumTimeSteps);
+for k = 1:rfNumTimeSteps
+    Z = E_ky * rf_backwards(:,:,k) * E_kx.';
+    drive(:,:,k) = (real(Z) + imag(Z)) / numel(rf);
+end
+
 % Calculate response
  % The worker limit comes from the user's NDI parallel preferences. At 0 this
  % loop runs serially in the client, which is what happens unless the user has
@@ -94,13 +111,19 @@ parfor (i = 1:numTimeSteps, numberOfWorkers)
     t_end = responseTimes(i);
     t_start = t_end - rfTimeRange;
 
-    [hartley_stimulus_parameters, hartley_stimulus_times] = vis.revcorr.get_frames(s, kx_v, ky_v, frameTimes, t_start, t_end);
+    [p, hartley_stimulus_times] = vis.revcorr.get_frames(s, kx_index, ky_index, frameTimes, t_start, t_end);
 
-    % Resample the stimulus to match the RF time steps
-    [b, ~] = vis.revcorr.hartley_stimulus_resampled_time(M, hartley_stimulus_parameters, hartley_stimulus_times, t_start, t_end, rfNumTimeSteps);
+    % Which image was shown at each RF time step, sampled as in
+    % vis.revcorr.hartley_stimulus_resampled_time
+    shown = vlt.math.stepfunc(reshape(hartley_stimulus_times,1,[]), [p.s p.kx_v p.ky_v]', ...
+        linspace(t_start, t_end-eps, rfNumTimeSteps));
 
-    product = b .* rf_backwards;
-    response(i) = mean(product, 'all');
+    % s is 0 for a grey screen, which adds nothing
+    k = find(shown(1,:)~=0 & ~isnan(shown(1,:)));
+    response(i) = sum(shown(1,k) .* drive(sub2ind(size(drive), shown(3,k), shown(2,k), k)));
+    if any(isnan(shown(1,:)))
+        response(i) = NaN;
+    end
 
     if isnan(response(i))
         error('Error. \n NaN at idx %d.', i)

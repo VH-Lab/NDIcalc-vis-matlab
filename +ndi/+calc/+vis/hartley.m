@@ -125,11 +125,8 @@ classdef hartley < ndi.calculator
                 frameTimes = (0:num_frames-1)' / P.fps;
 
                 % Calculate Spike Times
-                % This is the long stage of the self-test: it runs for minutes
-                % while everything after it takes seconds. Report it here as
-                % well as in calculate(), because a self-test spends nearly all
-                % of its time in this call and none of the reporting in
-                % calculate() has begun yet.
+                % Reported here as well as in calculate(), because none of the
+                % reporting in calculate() has begun yet.
                 mockReport = ndi.fun.progressReporter('Hartley self-test',...
                     ['Mock response, test ' int2str(i)]);
 
@@ -410,10 +407,9 @@ classdef hartley < ndi.calculator
                 stim_timeref = ndi.time.timereference(stimulus_element,...
                     ndi.time.clocktype(presentation_time(1).clocktype),...
                     stimulus_presentation_docs{i}.document_properties.epochid.epochid,...
-                    presentation_time(1).onset);
+                    0);
                 [ts_epoch_t0_out, ts_epoch_timeref, msg] = ndi_calculator_obj.session.syncgraph.time_convert(stim_timeref,...
-                    0, element, ndi.time.clocktype('dev_local_time'));
-                % time is 0 because stim_timeref is relative to 1st stim
+                    presentation_time(1).onset, element, ndi.time.clocktype('dev_local_time'));
 
                 if ~isempty(ts_epoch_t0_out)% we have a match
 
