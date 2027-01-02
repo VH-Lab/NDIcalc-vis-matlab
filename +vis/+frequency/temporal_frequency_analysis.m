@@ -194,14 +194,13 @@ end
 e = 0;
 e_range = [ 0 0 ];
 
-[gausslog_par,gof,gausslog_fitcurve] = vlt.fit.gausslogfit([rcurve(1,:) ]',[rcurve(2,:)]',...
+[gausslog_par,gof] = vlt.fit.gausslogfit([rcurve(1,:) ]',[rcurve(2,:)]',...
 	'a_hint',a,'a_range',a_range,'b_hint',b,'b_range',b_range,'c_hint',c,'d_hint',d,'e_hint',e,'e_range',e_range);
-
-[low_gausslog,pref_gausslog,high_gausslog] = vis.frequency.compute_halfwidth(gausslog_fitcurve(1,:),gausslog_fitcurve(2,:));
 
 fit_gausslog.parameters = vlt.data.colvec(gausslog_par);
 fit_gausslog.values = vlt.data.colvec(tfrange_interp);
 fit_gausslog.fit = vlt.data.colvec(vlt.math.gausslog(fit_gausslog.values,fit_gausslog.parameters));
+[low_gausslog,pref_gausslog,high_gausslog] = vis.frequency.compute_halfwidth(fit_gausslog.values,fit_gausslog.fit);
 fit_gausslog.L50 = low_gausslog;
 fit_gausslog.Pref = pref_gausslog;
 fit_gausslog.H50 = high_gausslog;
