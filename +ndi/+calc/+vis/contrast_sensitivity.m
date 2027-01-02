@@ -345,7 +345,7 @@ classdef contrast_sensitivity < ndi.calculator
                     if ~isempty(stim_resp_index_value)
                         % Step 3: Search for contrast tuning curve objects that depend on this stimulus response document
                         q3 = ndi.query('stimulus_tuningcurve.independent_variable_label','contains_string','Contrast','');
-                        q4 = ndi.query('','depends_on','stimulus_response_scalar_id',stim_resp_scalar{stim_resp_index_value}.id());
+                        q4 = ndi.query('','depends_on','stimulus_response_scalar_id',stim_resp_scalar{stim_resp_doc_indexes(stim_resp_index_value)}.id());
                         q5 = ndi.query('','isa','stimulus_tuningcurve','');
                         tuning_curves = ndi_calculator_obj.session.database_search(q3 & q4 & q5);
 
@@ -353,7 +353,7 @@ classdef contrast_sensitivity < ndi.calculator
                         sensitivity_RB = [];
                         sensitivity_RBN = [];
                         sensitivity_RBNS = [];
-                        response_type = stim_resp_scalar{stim_resp_index_value}.document_properties.stimulus_response_scalar.response_type;
+                        response_type = stim_resp_scalar{stim_resp_doc_indexes(stim_resp_index_value)}.document_properties.stimulus_response_scalar.response_type;
 
                         relative_max_gain_RB = [];
                         relative_max_gain_RBN = [];
@@ -491,7 +491,7 @@ classdef contrast_sensitivity < ndi.calculator
                             doc{end} = doc{end}.set_dependency_value('element_id',element_doc.id());
                             doc{end} = doc{end}.set_dependency_value('stimulus_presentation_id', stim_pres_id{i});
                             doc{end} = doc{end}.set_dependency_value('stimulus_response_scalar_id',...
-                            stim_resp_scalar{stim_resp_index_value}.id());
+                            stim_resp_scalar{stim_resp_doc_indexes(stim_resp_index_value)}.id());
                             for q_=1:numel(all_contrast_tuning_curves_ids)
                                 doc{end} = doc{end}.add_dependency_value_n('contrasttuning_id',all_contrast_tuning_curves_ids{q_});
                             end
